@@ -1,10 +1,12 @@
 
-const CACHE = 'conversor-try-v3';
+const CACHE = 'conversor-turcia-v4';
 
 const FILES = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', event => {
@@ -20,7 +22,8 @@ self.addEventListener('activate', event => {
     caches.keys().then(keys =>
       Promise.all(keys
         .filter(key =>
-          key.startsWith('conversor-try-')
+          (key.startsWith('conversor-try-') ||
+           key.startsWith('conversor-turcia-'))
           && key !== CACHE)
         .map(key => caches.delete(key))
       )
