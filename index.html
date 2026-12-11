@@ -1,26 +1,28 @@
 
 <!DOCTYPE html>
 <html lang="ro">
-<head>  
-<link rel="apple-touch-icon" href="./icon-192.png">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#007acc">
+<meta name="theme-color" content="#c8102e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Conversor TRY">
+<meta name="apple-mobile-web-app-title" content="Convertor Turcia">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>Conversor TRY</title>
+<title>Convertor Turcia</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:16px;background:#f2f4f7;color:#172033;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}
 main{max-width:480px;margin:auto}
-h1{font-size:23px;margin:12px 0}
+h1{font-size:24px;text-align:center;margin:12px 0}
 section{background:white;border-radius:16px;padding:16px;margin:12px 0}
-label{display:block;color:#667085;font-size:14px;margin:8px 0}
-input{display:block;width:100%;min-width:0;padding:12px;border:1px solid #d0d5dd;border-radius:10px;font-size:20px;background:white}
+label{display:block;color:#667085;font-size:15px;margin:8px 0}
+input{display:block;width:100%;min-width:0;padding:12px;border:1px solid #d0d5dd;border-radius:10px;font-size:25px;font-weight:600;background:white;color:#172033}
+input:focus{outline:2px solid #007acc;border-color:#007acc}
+.currency{margin-bottom:16px}
 .row{display:flex;gap:12px}
 .row>div{flex:1;min-width:0}
-.result{font-size:29px;font-weight:700;color:#007acc;margin:5px 0 15px}
+.row input{font-size:17px}
 button{width:100%;padding:13px;border:0;border-radius:10px;background:#007acc;color:white;font-size:16px;font-weight:600;margin-top:8px}
 button:disabled{opacity:.5}
 .secondary{background:#e8f1fb;color:#007acc}
@@ -31,23 +33,21 @@ summary{font-size:15px;color:#007acc;padding:8px 0}
 </head>
 <body>
 <main>
-<h1>Conversor TRY → RON / EUR</h1>
+<h1>Convertor Turcia</h1>
 <section>
-<label for="amount">Suma în lire turcești (TRY)</label>
+<div class="currency">
+<label for="amount">🇹🇷 Lire turcești (TRY)</label>
 <input id="amount" inputmode="decimal" placeholder="0">
-</section>
-<section>
-<div class="row">
-<div>
-<label>Rezultat în lei</label>
-<div class="result" id="outRon">— RON</div>
 </div>
-<div>
-<label>Rezultat în euro</label>
-<div class="result" id="outEur">— EUR</div>
+<div class="currency">
+<label for="amountEur">🇪🇺 Euro (EUR)</label>
+<input id="amountEur" inputmode="decimal" placeholder="0">
 </div>
+<div class="currency">
+<label for="amountRon">🇷🇴 Lei românești (RON)</label>
+<input id="amountRon" inputmode="decimal" placeholder="0">
 </div>
-<button class="secondary" id="clear">Șterge suma</button>
+<button class="secondary" id="clear">Șterge sumele</button>
 </section>
 <section>
 <button id="refresh">Actualizează cursul</button>
@@ -72,6 +72,12 @@ summary{font-size:15px;color:#007acc;padding:8px 0}
 <script>
 const $=id=>document.getElementById(id);
 const key='conversor_try_v1';
+const fields={
+TRY:'amount',
+EUR:'amountEur',
+RON:'amountRon'
+};
+let active='TRY';
 let rateDate='';
 let source='manual';
 let updated='';
@@ -79,21 +85,17 @@ let revision=0;
 
 function num(v){
 const s=String(v).trim().replace(',','.');
-return /^\d+(\.\d+)?$/.test(s)?Number(s):NaN;
-}
-
-function format(n,c){
-return Number.isFinite(n)?
-n.toLocaleString('ro-RO',{
-minimumFractionDigits:2,
-maximumFractionDigits:2
-})+' '+c:'— '+c;
+if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))return NaN;
+const n=Number(s);
+return Number.isFinite(n)?n:NaN;
 }
 
 function save(){
 try{
 localStorage.setItem(key,JSON.stringify({
 tryAmount:$('amount').value,
+activeCurrency:active,
+activeAmount:$(fields[active]).value,
 rateRon:$('ron').value,
 rateEur:$('eur').value,
 date:rateDate,
@@ -104,11 +106,19 @@ updated
 }
 
 function update(){
-const a=num($('amount').value);
 const r=num($('ron').value);
 const e=num($('eur').value);
-$('outRon').textContent=format(r>0?a*r:NaN,'RON');
-$('outEur').textContent=format(e>0?a*e:NaN,'EUR');
+const rates={TRY:1,EUR:e,RON:r};
+const a=num($(fields[active]).value);
+const base=rates[active]>0?a/rates[active]:NaN;
+
+Object.keys(fields).forEach(c=>{
+if(c===active)return;
+const value=rates[c]>0?base*rates[c]:NaN;
+$(fields[c]).value=Number.isFinite(value)?
+value.toFixed(2).replace('.',','):'';
+});
+
 $('info').textContent=
 '1 TRY = '+(r>0?r.toFixed(5):'—')+
 ' RON | '+(e>0?e.toFixed(5):'—')+' EUR'+
@@ -119,7 +129,9 @@ save();
 
 try{
 const s=JSON.parse(localStorage.getItem(key)||'{}');
-$('amount').value=s.tryAmount||'';
+active=Object.keys(fields).includes(s.activeCurrency)?
+s.activeCurrency:'TRY';
+$(fields[active]).value=s.activeAmount??s.tryAmount??'';
 $('ron').value=s.rateRon||'';
 $('eur').value=s.rateEur||'';
 rateDate=s.date||'';
@@ -144,10 +156,12 @@ const r=Number(data.rates.RON);
 const e=Number(data.rates.EUR);
 if(!Number.isFinite(r)||!Number.isFinite(e)||r<=0||e<=0)
 throw Error('Curs invalid');
+
 if(revision!==startRevision){
 $('status').textContent='Cursul manual a fost păstrat.';
 return;
 }
+
 $('ron').value=r.toFixed(8);
 $('eur').value=e.toFixed(8);
 rateDate=data.date||'';
@@ -166,7 +180,12 @@ $('refresh').disabled=false;
 }
 }
 
-$('amount').addEventListener('input',update);
+Object.keys(fields).forEach(c=>{
+$(fields[c]).addEventListener('input',()=>{
+active=c;
+update();
+});
+});
 
 ['ron','eur'].forEach(id=>{
 $(id).addEventListener('input',()=>{
@@ -180,7 +199,8 @@ update();
 });
 
 $('clear').onclick=()=>{
-$('amount').value='';
+Object.values(fields).forEach(id=>$(id).value='');
+active='TRY';
 update();
 $('amount').focus();
 };
