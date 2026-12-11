@@ -1,21 +1,14 @@
+
 {
   "name": "Conversor TRY",
   "short_name": "Conversor TRY",
-  "description": "Convertor offline: lire turcesti (TRY) → RON / EUR. Introduci manual cursul.",
-  "start_url": "/",
+  "description": "Conversie offline TRY în RON și EUR",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "orientation": "portrait",
+  "background_color": "#f2f4f7",
   "theme_color": "#007acc",
-  "icons": [
-    {
-      "src": "/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
+  "lang": "ro"
 }
