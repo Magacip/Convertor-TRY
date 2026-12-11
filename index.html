@@ -11,58 +11,76 @@
 <title>Conversor TRY</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#f2f4f7;color:#172033}
+body{margin:0;padding:16px;background:#f2f4f7;color:#172033;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}
 main{max-width:480px;margin:auto}
-h1{font-size:23px;margin-bottom:6px}
-p{color:#667085;font-size:14px}
-section{background:white;border-radius:16px;padding:18px;margin:16px 0}
-label{display:block;font-size:14px;color:#667085;margin:12px 0 6px}
-input{width:100%;min-width:0;padding:12px;border:1px solid #d0d5dd;border-radius:10px;font-size:18px;background:white}
+h1{font-size:23px;margin:12px 0}
+section{background:white;border-radius:16px;padding:16px;margin:12px 0}
+label{display:block;color:#667085;font-size:14px;margin:8px 0}
+input{display:block;width:100%;min-width:0;padding:12px;border:1px solid #d0d5dd;border-radius:10px;font-size:20px;background:white}
 .row{display:flex;gap:12px}
 .row>div{flex:1;min-width:0}
-.result{font-size:30px;font-weight:700;margin:6px 0 20px;color:#007acc}
-button{width:100%;padding:14px;border:0;border-radius:10px;background:#007acc;color:white;font-size:16px;font-weight:600}
-#status{text-align:center;font-size:13px;color:#667085}
+.result{font-size:29px;font-weight:700;color:#007acc;margin:5px 0 15px}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:#007acc;color:white;font-size:16px;font-weight:600;margin-top:8px}
+button:disabled{opacity:.5}
+.secondary{background:#e8f1fb;color:#007acc}
+#status,#info,#offline{font-size:13px;color:#667085;text-align:center;line-height:1.5}
+details{margin-top:12px}
+summary{font-size:15px;color:#007acc;padding:8px 0}
 </style>
 </head>
 <body>
 <main>
 <h1>Conversor TRY → RON / EUR</h1>
-<p>Conversie valutară cu curs manual</p>
 <section>
 <label for="amount">Suma în lire turcești (TRY)</label>
 <input id="amount" inputmode="decimal" placeholder="0">
+</section>
+<section>
+<div class="row">
+<div>
+<label>Rezultat în lei</label>
+<div class="result" id="outRon">— RON</div>
+</div>
+<div>
+<label>Rezultat în euro</label>
+<div class="result" id="outEur">— EUR</div>
+</div>
+</div>
+<button class="secondary" id="clear">Șterge suma</button>
+</section>
+<section>
+<button id="refresh">Actualizează cursul</button>
+<p id="info"></p>
+<p id="status"></p>
+<details>
+<summary>Modificare manuală a cursului</summary>
 <div class="row">
 <div>
 <label for="ron">1 TRY = RON</label>
-<input id="ron" inputmode="decimal" placeholder="Curs RON">
+<input id="ron" inputmode="decimal">
 </div>
 <div>
 <label for="eur">1 TRY = EUR</label>
-<input id="eur" inputmode="decimal" placeholder="Curs EUR">
+<input id="eur" inputmode="decimal">
 </div>
 </div>
-<label for="date">Data cursului (opțional)</label>
-<input id="date" type="date">
+</details>
 </section>
-<section>
-<label>Rezultat în lei</label>
-<div class="result" id="outRon">— RON</div>
-<label>Rezultat în euro</label>
-<div class="result" id="outEur">— EUR</div>
-<button id="clear">Șterge suma</button>
-</section>
-<p id="status">Se verifică disponibilitatea offline...</p>
+<p id="offline">Se verifică modul offline...</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const fields=['amount','ron','eur','date'];
 const key='conversor_try_v1';
+let rateDate='';
+let source='manual';
+let updated='';
+let revision=0;
+
 function num(v){
-const s=v.trim().replace(',','.');
-if(!/^\d+(\.\d+)?$/.test(s))return NaN;
-return Number(s);
+const s=String(v).trim().replace(',','.');
+return /^\d+(\.\d+)?$/.test(s)?Number(s):NaN;
 }
+
 function format(n,c){
 return Number.isFinite(n)?
 n.toLocaleString('ro-RO',{
@@ -70,46 +88,121 @@ minimumFractionDigits:2,
 maximumFractionDigits:2
 })+' '+c:'— '+c;
 }
+
+function save(){
+try{
+localStorage.setItem(key,JSON.stringify({
+tryAmount:$('amount').value,
+rateRon:$('ron').value,
+rateEur:$('eur').value,
+date:rateDate,
+source,
+updated
+}));
+}catch(e){}
+}
+
 function update(){
 const a=num($('amount').value);
 const r=num($('ron').value);
 const e=num($('eur').value);
 $('outRon').textContent=format(r>0?a*r:NaN,'RON');
 $('outEur').textContent=format(e>0?a*e:NaN,'EUR');
-try{
-localStorage.setItem(key,JSON.stringify({
-tryAmount:$('amount').value,
-rateRon:$('ron').value,
-rateEur:$('eur').value,
-date:$('date').value
-}));
-}catch(err){}
+$('info').textContent=
+'1 TRY = '+(r>0?r.toFixed(5):'—')+
+' RON | '+(e>0?e.toFixed(5):'—')+' EUR'+
+(rateDate?' · Data cursului: '+rateDate:'')+
+' · '+(source==='auto'?'Automat':'Manual');
+save();
 }
+
 try{
 const s=JSON.parse(localStorage.getItem(key)||'{}');
 $('amount').value=s.tryAmount||'';
 $('ron').value=s.rateRon||'';
 $('eur').value=s.rateEur||'';
-$('date').value=s.date||'';
-}catch(err){}
-fields.forEach(id=>$(id).addEventListener('input',update));
+rateDate=s.date||'';
+source=s.source||'manual';
+updated=s.updated||'';
+}catch(e){}
+
+async function refresh(){
+const startRevision=revision;
+$('refresh').disabled=true;
+$('status').textContent='Se actualizează cursul...';
+const controller=new AbortController();
+const timeout=setTimeout(()=>controller.abort(),10000);
+try{
+const response=await fetch(
+'https://api.frankfurter.dev/v1/latest?base=TRY&symbols=RON,EUR',
+{cache:'no-store',signal:controller.signal}
+);
+if(!response.ok)throw Error('API');
+const data=await response.json();
+const r=Number(data.rates.RON);
+const e=Number(data.rates.EUR);
+if(!Number.isFinite(r)||!Number.isFinite(e)||r<=0||e<=0)
+throw Error('Curs invalid');
+if(revision!==startRevision){
+$('status').textContent='Cursul manual a fost păstrat.';
+return;
+}
+$('ron').value=r.toFixed(8);
+$('eur').value=e.toFixed(8);
+rateDate=data.date||'';
+source='auto';
+updated=new Date().toISOString();
+update();
+$('status').textContent='Actualizat la '+new Date(updated).toLocaleString('ro-RO');
+}catch(e){
+$('status').textContent=
+num($('ron').value)>0&&num($('eur').value)>0?
+'Actualizare indisponibilă. Se folosesc cursurile salvate.':
+'Actualizare indisponibilă. Introdu cursul manual.';
+}finally{
+clearTimeout(timeout);
+$('refresh').disabled=false;
+}
+}
+
+$('amount').addEventListener('input',update);
+
+['ron','eur'].forEach(id=>{
+$(id).addEventListener('input',()=>{
+revision++;
+source='manual';
+rateDate='';
+updated='';
+$('status').textContent='Curs modificat manual.';
+update();
+});
+});
+
 $('clear').onclick=()=>{
 $('amount').value='';
 update();
 $('amount').focus();
 };
+
+$('refresh').onclick=refresh;
+
 update();
+
+if(source==='auto'||!(num($('ron').value)>0&&num($('eur').value)>0)){
+refresh();
+}else{
+$('status').textContent='Curs manual memorat.';
+}
+
 if('serviceWorker' in navigator){
 navigator.serviceWorker.register('./sw.js')
 .then(()=>navigator.serviceWorker.ready)
 .then(()=>{
-$('status').textContent='Disponibil offline';
+$('offline').textContent='Mod offline activat';
 })
 .catch(()=>{
-$('status').textContent='Modul offline indisponibil';
+$('offline').textContent='Mod offline indisponibil';
 });
-}else{
-$('status').textContent='Modul offline indisponibil';
 }
 </script>
 </body>
