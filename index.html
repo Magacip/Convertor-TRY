@@ -1,131 +1,116 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ro">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1" />
-  <title>Conversor TRY → RON / EUR</title>
-
-  <!-- PWA / iOS meta -->
-  <link rel="manifest" href="/manifest.json" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Conversor TRY" />
-  <link rel="apple-touch-icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"><rect rx="34" ry="34" width="100%" height="100%" fill="%23007ACC"/><text x="50%" y="54%" font-size="56" font-family="Arial,Helvetica,sans-serif" fill="white" text-anchor="middle" dominant-baseline="middle">TRY</text></svg>'/>
-
-  <style>
-    :root{--bg:#ffffff;--card:#f7f8fa;--accent:#007acc;--muted:#6b7280;--radius:12px;}
-    html,body{height:100%;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial;background:var(--bg);color:#111827;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;display:flex;align-items:stretch;justify-content:center;padding:18px;}
-    .container{width:100%;max-width:640px;display:flex;flex-direction:column;gap:18px;}
-    header{display:flex;align-items:center;gap:12px;}
-    header h1{margin:0;font-size:18px;}
-    header p{margin:0;font-size:13px;color:var(--muted)}
-    .card{background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:0 1px 3px rgba(0,0,0,0.04);}
-    label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
-    input[type="text"],input[type="date"],input[type="number"]{width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(0,0,0,0.08);font-size:16px;box-sizing:border-box;background:white;}
-    .row{display:flex;gap:12px;}
-    .row .col{flex:1}
-    .results{display:flex;flex-direction:column;gap:10px;}
-    .result-line{display:flex;justify-content:space-between;align-items:center;}
-    .amount{font-weight:700;font-size:18px;}
-    .muted{color:var(--muted); font-size:13px}
-    .actions{display:flex;gap:12px;justify-content:space-between;}
-    button{padding:10px 12px;border-radius:10px;border:0;background:var(--accent);color:white;font-weight:600;font-size:15px;}
-    .btn-ghost{background:transparent;color:var(--accent);border:1px solid rgba(0,122,204,0.12);}
-    .small{font-size:13px;padding:8px 10px;border-radius:8px}
-    footer{font-size:12px;color:var(--muted);text-align:center;padding:8px 0}
-    .hint{font-size:12px;color:var(--muted)}
-    .flex-between{display:flex;justify-content:space-between;align-items:center}
-    @media (max-width:420px){body{padding:12px}.container{gap:12px}header h1{font-size:16px}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#007acc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Conversor TRY">
+<link rel="manifest" href="./manifest.json">
+<title>Conversor TRY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#f2f4f7;color:#172033}
+main{max-width:480px;margin:auto}
+h1{font-size:23px;margin-bottom:6px}
+p{color:#667085;font-size:14px}
+section{background:white;border-radius:16px;padding:18px;margin:16px 0}
+label{display:block;font-size:14px;color:#667085;margin:12px 0 6px}
+input{width:100%;min-width:0;padding:12px;border:1px solid #d0d5dd;border-radius:10px;font-size:18px;background:white}
+.row{display:flex;gap:12px}
+.row>div{flex:1;min-width:0}
+.result{font-size:30px;font-weight:700;margin:6px 0 20px;color:#007acc}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#007acc;color:white;font-size:16px;font-weight:600}
+#status{text-align:center;font-size:13px;color:#667085}
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Conversor TRY → RON / EUR</h1>
-        <p>Introduci suma în lire turcești și cursul zilei (manual).</p>
-      </div>
-    </header>
-
-    <div class="card">
-      <div>
-        <label for="tryAmount">Suma (TRY)</label>
-        <input inputmode="decimal" id="tryAmount" type="text" placeholder="Ex: 1500.50" />
-      </div>
-      <div style="height:12px"></div>
-      <div class="row">
-        <div class="col">
-          <label for="rateRon">Curs TRY → RON</label>
-          <input inputmode="decimal" id="rateRon" type="text" placeholder="Ex: 0.54" />
-        </div>
-        <div class="col">
-          <label for="rateEur">Curs TRY → EUR</label>
-          <input inputmode="decimal" id="rateEur" type="text" placeholder="Ex: 0.032" />
-        </div>
-      </div>
-      <div style="height:12px"></div>
-      <div>
-        <label for="date">Data cursului (opțional)</label>
-        <input id="date" type="date" />
-      </div>
-    </div>
-
-    <div class="card results">
-      <div class="result-line">
-        <div>
-          <div class="muted">Rezultat în RON</div>
-          <div id="resultRon" class="amount">0.00 RON</div>
-        </div>
-        <div class="muted" id="rateRonLabel">—</div>
-      </div>
-      <div class="result-line">
-        <div>
-          <div class="muted">Rezultat în EUR</div>
-          <div id="resultEur" class="amount">0.00 EUR</div>
-        </div>
-        <div class="muted" id="rateEurLabel">—</div>
-      </div>
-    </div>
-
-    <div class="card actions">
-      <button id="copyBtn" class="small">Copiază rezultate</button>
-      <button id="resetBtn" class="btn-ghost small">Resetează</button>
-    </div>
-
-    <footer>
-      <div class="flex-between">
-        <div class="hint">Funcționează offline — date stocate local.</div>
-        <div class="hint" id="savedHint"></div>
-      </div>
-      <div style="height:6px"></div>
-      <div class="hint">Pentru instalare: în Safari apăsați ••• → Share → "Add to Home Screen".</div>
-    </footer>
-  </div>
-
-  <script>
-    const $=id=>document.getElementById(id);
-    function parseNumber(text){if(!text)return 0;const n=parseFloat(text.replace(',', '.').replace(/[^\d.\-]/g,''));return isNaN(n)?0:n;}
-    function formatNumber(value,currency){return value.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+currency;}
-    const tryInput=$('tryAmount'),rateRonInput=$('rateRon'),rateEurInput=$('rateEur'),dateInput=$('date');
-    const resultRonEl=$('resultRon'),resultEurEl=$('resultEur'),rateRonLabel=$('rateRonLabel'),rateEurLabel=$('rateEurLabel');
-    const copyBtn=$('copyBtn'),resetBtn=$('resetBtn'),savedHint=$('savedHint');
-    const STORAGE_KEY='conversor_try_v1';
-    function loadFromStorage(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return;const obj=JSON.parse(raw);tryInput.value=obj.tryAmount||'';rateRonInput.value=obj.rateRon||'';rateEurInput.value=obj.rateEur||'';if(obj.date)dateInput.value=obj.date;}catch(e){console.warn(e)}}
-    function saveToStorage(){const obj={tryAmount:tryInput.value||'',rateRon:rateRonInput.value||'',rateEur:rateEurInput.value||'',date:dateInput.value||''};localStorage.setItem(STORAGE_KEY,JSON.stringify(obj));savedHint.textContent='Salvat local';setTimeout(()=>savedHint.textContent='',1400);}
-    function updateResults(){const aTRY=parseNumber(tryInput.value),rRON=parseNumber(rateRonInput.value),rEUR=parseNumber(rateEurInput.value);const resRON=aTRY*rRON,resEUR=aTRY*rEUR;resultRonEl.textContent=formatNumber(resRON,'RON');resultEurEl.textContent=formatNumber(resEUR,'EUR');rateRonLabel.textContent=rRON?(rRON.toLocaleString()+' /TRY'):'—';rateEurLabel.textContent=rEUR?(rEUR.toLocaleString()+' /TRY'):'—';saveToStorage();}
-    [tryInput,rateRonInput,rateEurInput].forEach(el=>el.addEventListener('input',()=>updateResults()));
-    dateInput.addEventListener('change',saveToStorage);
-    copyBtn.addEventListener('click',async()=>{const aTRY=tryInput.value||'0',rRON=rateRonInput.value||'0',rEUR=rateEurInput.value||'0',date=dateInput.value||'';const text=`Suma: ${aTRY} TRY
-Data cursului: ${date}
-TRY → RON (curs): ${rRON}
-TRY → EUR (curs): ${rEUR}
-
-Rezultate:
-${resultRonEl.textContent}
-${resultEurEl.textContent}`;try{await navigator.clipboard.writeText(text);copyBtn.textContent='Copiat!';setTimeout(()=>copyBtn.textContent='Copiază rezultate',1200);}catch(e){alert('Nu s-a putut copia. Selectează textul și copiază manual.');}});
-    resetBtn.addEventListener('click',()=>{if(!confirm('Resetezi toate câmpurile?'))return;tryInput.value='';rateRonInput.value='';rateEurInput.value='';dateInput.value='';updateResults();localStorage.removeItem(STORAGE_KEY);});
-    loadFromStorage();updateResults();
-    if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
-  </script>
+<main>
+<h1>Conversor TRY → RON / EUR</h1>
+<p>Conversie valutară cu curs manual</p>
+<section>
+<label for="amount">Suma în lire turcești (TRY)</label>
+<input id="amount" inputmode="decimal" placeholder="0">
+<div class="row">
+<div>
+<label for="ron">1 TRY = RON</label>
+<input id="ron" inputmode="decimal" placeholder="Curs RON">
+</div>
+<div>
+<label for="eur">1 TRY = EUR</label>
+<input id="eur" inputmode="decimal" placeholder="Curs EUR">
+</div>
+</div>
+<label for="date">Data cursului (opțional)</label>
+<input id="date" type="date">
+</section>
+<section>
+<label>Rezultat în lei</label>
+<div class="result" id="outRon">— RON</div>
+<label>Rezultat în euro</label>
+<div class="result" id="outEur">— EUR</div>
+<button id="clear">Șterge suma</button>
+</section>
+<p id="status">Se verifică disponibilitatea offline...</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fields=['amount','ron','eur','date'];
+const key='conversor_try_v1';
+function num(v){
+const s=v.trim().replace(',','.');
+if(!/^\d+(\.\d+)?$/.test(s))return NaN;
+return Number(s);
+}
+function format(n,c){
+return Number.isFinite(n)?
+n.toLocaleString('ro-RO',{
+minimumFractionDigits:2,
+maximumFractionDigits:2
+})+' '+c:'— '+c;
+}
+function update(){
+const a=num($('amount').value);
+const r=num($('ron').value);
+const e=num($('eur').value);
+$('outRon').textContent=format(r>0?a*r:NaN,'RON');
+$('outEur').textContent=format(e>0?a*e:NaN,'EUR');
+try{
+localStorage.setItem(key,JSON.stringify({
+tryAmount:$('amount').value,
+rateRon:$('ron').value,
+rateEur:$('eur').value,
+date:$('date').value
+}));
+}catch(err){}
+}
+try{
+const s=JSON.parse(localStorage.getItem(key)||'{}');
+$('amount').value=s.tryAmount||'';
+$('ron').value=s.rateRon||'';
+$('eur').value=s.rateEur||'';
+$('date').value=s.date||'';
+}catch(err){}
+fields.forEach(id=>$(id).addEventListener('input',update));
+$('clear').onclick=()=>{
+$('amount').value='';
+update();
+$('amount').focus();
+};
+update();
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('./sw.js')
+.then(()=>navigator.serviceWorker.ready)
+.then(()=>{
+$('status').textContent='Disponibil offline';
+})
+.catch(()=>{
+$('status').textContent='Modul offline indisponibil';
+});
+}else{
+$('status').textContent='Modul offline indisponibil';
+}
+</script>
 </body>
 </html>
